@@ -176,6 +176,11 @@ body {
         <span class="menu-text"> Data Kriteria</span>
     </a>
 
+    <a href="pages/subkriteria.php">
+        <i class="bi bi-diagram-3"></i>
+        <span class="menu-text"> Data Subkriteria</span>
+    </a>
+
     <a href="pages/alternatif.php">
         <i class="bi bi-houses"></i>
         <span class="menu-text"> Data Alternatif</span>

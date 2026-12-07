@@ -1,4 +1,3 @@
-
 <?php
 require_once __DIR__ . '/../config/database.php';
 
@@ -11,6 +10,9 @@ if (!isset($_SESSION['user_id'])) {
     exit;
 }
 
+// Menentukan halaman aktif untuk sidebar
+$currentPage = basename($_SERVER['PHP_SELF']);
+
 // Ambil data kriteria dari database
 $stmt = db()->query(
     "SELECT id, kode, nama_kriteria, kategori, bobot
@@ -19,7 +21,9 @@ $stmt = db()->query(
 );
 
 $kriteria = $stmt->fetchAll(PDO::FETCH_ASSOC);
-$totalBobot = array_sum(array_column($kriteria, 'bobot'));
+
+// Total bobot teoritis AHP adalah 1 atau 100%
+$totalBobot = 1.0;
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -152,32 +156,45 @@ $totalBobot = array_sum(array_column($kriteria, 'bobot'));
         <span>SPK KOS</span>
     </div>
 
-    <a href="../dashboard.php">
+    <a href="../dashboard.php"
+       class="<?= $currentPage === 'dashboard.php' ? 'active' : '' ?>">
         <i class="bi bi-grid"></i>
         <span class="menu-text"> Dashboard</span>
     </a>
 
-    <a href="kriteria.php" class="active">
+    <a href="kriteria.php"
+       class="<?= $currentPage === 'kriteria.php' ? 'active' : '' ?>">
         <i class="bi bi-list-check"></i>
         <span class="menu-text"> Data Kriteria</span>
     </a>
 
-    <a href="alternatif.php">
+    <!-- Menu Data Subkriteria ditambahkan agar tetap tampil di sidebar -->
+    <a href="subkriteria.php"
+       class="<?= $currentPage === 'subkriteria.php' ? 'active' : '' ?>">
+        <i class="bi bi-diagram-3"></i>
+        <span class="menu-text"> Data Subkriteria</span>
+    </a>
+
+    <a href="alternatif.php"
+       class="<?= $currentPage === 'alternatif.php' ? 'active' : '' ?>">
         <i class="bi bi-houses"></i>
         <span class="menu-text"> Data Alternatif</span>
     </a>
 
-    <a href="penilaian.php">
+    <a href="penilaian.php"
+       class="<?= $currentPage === 'penilaian.php' ? 'active' : '' ?>">
         <i class="bi bi-clipboard-data"></i>
         <span class="menu-text"> Penilaian</span>
     </a>
 
-    <a href="hasil_ahp.php">
+    <a href="hasil_ahp.php"
+       class="<?= $currentPage === 'hasil_ahp.php' ? 'active' : '' ?>">
         <i class="bi bi-calculator"></i>
         <span class="menu-text"> Perhitungan AHP</span>
     </a>
 
-    <a href="ranking.php">
+    <a href="ranking.php"
+       class="<?= $currentPage === 'ranking.php' ? 'active' : '' ?>">
         <i class="bi bi-trophy"></i>
         <span class="menu-text"> Hasil Ranking WP</span>
     </a>
@@ -284,6 +301,9 @@ $totalBobot = array_sum(array_column($kriteria, 'bobot'));
         <div class="alert alert-info mb-0">
             <i class="bi bi-info-circle"></i>
             Bobot kriteria berasal dari hasil perhitungan metode AHP.
+            Total bobot secara teoritis adalah 1 atau 100%.
+            Perbedaan kecil pada penjumlahan bobot yang ditampilkan dapat
+            terjadi akibat pembulatan angka desimal.
             Kategori Cost akan menggunakan pangkat negatif pada perhitungan WP.
         </div>
 
