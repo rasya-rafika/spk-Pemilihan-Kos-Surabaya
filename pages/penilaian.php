@@ -1,3 +1,4 @@
+
 <?php
 require_once __DIR__ . '/../config/database.php';
 
@@ -11,6 +12,59 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 $pdo = db();
+
+$pesan = '';
+$jenisPesan = '';
+
+// Proses hapus seluruh penilaian berdasarkan alternatif
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['hapus_penilaian'])) {
+    $alternatifId = filter_input(INPUT_POST, 'alternatif_id', FILTER_VALIDATE_INT);
+
+    if (!$alternatifId || $alternatifId <= 0) {
+        $pesan = 'ID alternatif tidak valid.';
+        $jenisPesan = 'danger';
+    } else {
+        try {
+            $pdo->beginTransaction();
+
+            // Pastikan alternatif tersedia
+            $cekAlternatif = $pdo->prepare(
+                "SELECT id FROM alternatif WHERE id = ?"
+            );
+            $cekAlternatif->execute([$alternatifId]);
+
+            if (!$cekAlternatif->fetch()) {
+                throw new Exception('Data alternatif tidak ditemukan.');
+            }
+
+            // Hapus seluruh penilaian C1-C8 milik alternatif tersebut
+            $hapus = $pdo->prepare(
+                "DELETE FROM penilaian WHERE alternatif_id = ?"
+            );
+            $hapus->execute([$alternatifId]);
+
+            $jumlahTerhapus = $hapus->rowCount();
+
+            $pdo->commit();
+
+            if ($jumlahTerhapus > 0) {
+                $pesan = "Berhasil menghapus {$jumlahTerhapus} data penilaian. Data alternatif tetap tersimpan.";
+                $jenisPesan = 'success';
+            } else {
+                $pesan = 'Alternatif ini belum memiliki data penilaian.';
+                $jenisPesan = 'warning';
+            }
+
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+
+            $pesan = 'Gagal menghapus penilaian. ' . $e->getMessage();
+            $jenisPesan = 'danger';
+        }
+    }
+}
 
 // Ambil seluruh kriteria
 $kriteria = $pdo->query(
@@ -177,6 +231,13 @@ require_once __DIR__ . '/../includes/sidebar.php';
         </p>
     </div>
 
+    <?php if ($pesan !== ''): ?>
+        <div class="alert alert-<?= htmlspecialchars($jenisPesan) ?> alert-dismissible fade show">
+            <?= htmlspecialchars($pesan) ?>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    <?php endif; ?>
+
     <div class="row g-3 mb-4">
         <div class="col-md-4">
             <div class="content-card">
@@ -217,6 +278,8 @@ require_once __DIR__ . '/../includes/sidebar.php';
                                 <small><?= htmlspecialchars($k['kategori']) ?></small>
                             </th>
                         <?php endforeach; ?>
+
+                        <th>Aksi</th>
                     </tr>
                 </thead>
 
@@ -239,8 +302,43 @@ require_once __DIR__ . '/../includes/sidebar.php';
                                 <?php endif; ?>
                             </td>
                         <?php endforeach; ?>
+
+                        <td>
+                            <?php
+                            $adaPenilaian = isset($matriks[$a['id']])
+                                && count($matriks[$a['id']]) > 0;
+                            ?>
+
+                            <?php if ($adaPenilaian): ?>
+                                <form method="POST"
+                                      onsubmit="return confirm('Yakin ingin menghapus seluruh penilaian C1-C8 untuk <?= htmlspecialchars($a['nama_kos'], ENT_QUOTES) ?>? Data alternatif kos tetap tersimpan.');">
+
+                                    <input type="hidden"
+                                           name="alternatif_id"
+                                           value="<?= (int)$a['id'] ?>">
+
+                                    <button type="submit"
+                                            name="hapus_penilaian"
+                                            value="1"
+                                            class="btn btn-danger btn-sm">
+                                        <i class="bi bi-trash"></i> Hapus
+                                    </button>
+                                </form>
+                            <?php else: ?>
+                                <span class="text-secondary">Tidak ada penilaian</span>
+                            <?php endif; ?>
+                        </td>
                     </tr>
                     <?php endforeach; ?>
+
+                    <?php if (empty($alternatif)): ?>
+                        <tr>
+                            <td colspan="<?= count($kriteria) + 3 ?>"
+                                class="text-center text-secondary">
+                                Belum ada data alternatif.
+                            </td>
+                        </tr>
+                    <?php endif; ?>
                 </tbody>
             </table>
         </div>
@@ -248,10 +346,13 @@ require_once __DIR__ . '/../includes/sidebar.php';
         <div class="alert alert-info mb-0">
             <i class="bi bi-info-circle"></i>
             Matriks menampilkan nilai penilaian setiap kos pada kriteria C1 sampai C8.
-            Nilai dibaca langsung dari tabel penilaian.
+            Tombol hapus digunakan untuk menghapus seluruh data penilaian
+            milik satu alternatif tanpa menghapus data alternatif kosnya.
         </div>
     </div>
 
 </main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

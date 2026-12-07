@@ -335,21 +335,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// Hapus alternatif (tetap mengikuti aturan lama: tidak boleh jika sudah memiliki penilaian).
-if (isset($_GET['hapus'])) {
-    $id = (int) $_GET['hapus'];
-    $stmt = $pdo->prepare("SELECT COUNT(*) FROM penilaian WHERE alternatif_id = ?");
-    $stmt->execute([$id]);
 
-    if ((int)$stmt->fetchColumn() > 0) {
-        header('Location: alternatif.php?status=terpakai');
+// Hapus alternatif beserta seluruh data yang terhubung melalui ON DELETE CASCADE.
+if (isset($_GET['hapus'])) {
+    $id = filter_input(INPUT_GET, 'hapus', FILTER_VALIDATE_INT);
+
+    if (!$id || $id <= 0) {
+        header('Location: alternatif.php');
         exit;
     }
 
-    $pdo->prepare("DELETE FROM alternatif_komponen_fasilitas WHERE alternatif_id = ?")->execute([$id]);
-    $pdo->prepare("DELETE FROM alternatif WHERE id = ?")->execute([$id]);
-    header('Location: alternatif.php?status=hapus');
-    exit;
+    try {
+        $pdo->beginTransaction();
+
+        // Hapus alternatif.
+        // Data penilaian, hasil WP, dan komponen fasilitas
+        // akan terhapus otomatis melalui ON DELETE CASCADE.
+        $stmt = $pdo->prepare(
+            "DELETE FROM alternatif WHERE id = ?"
+        );
+        $stmt->execute([$id]);
+
+        if ($stmt->rowCount() === 0) {
+            throw new Exception('Data alternatif tidak ditemukan.');
+        }
+
+        $pdo->commit();
+
+        header('Location: alternatif.php?status=hapus');
+        exit;
+
+    } catch (Throwable $exception) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+
+        $error = 'Alternatif gagal dihapus. Detail: ' . $exception->getMessage();
+    }
 }
 
 // Pesan notifikasi.
