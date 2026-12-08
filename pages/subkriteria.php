@@ -376,54 +376,10 @@ unset($_SESSION['flash']);
 
 <body>
 
-<aside class="sidebar">
-    <div class="brand">
-        <i class="bi bi-houses"></i>
-        <span>SPK KOS</span>
-    </div>
-
-    <a href="../dashboard.php">
-        <i class="bi bi-grid"></i>
-        <span class="menu-text"> Dashboard</span>
-    </a>
-
-    <a href="kriteria.php">
-        <i class="bi bi-list-check"></i>
-        <span class="menu-text"> Data Kriteria</span>
-    </a>
-
-    <a href="subkriteria.php" class="active">
-        <i class="bi bi-diagram-3"></i>
-        <span class="menu-text"> Data Subkriteria</span>
-    </a>
-
-    <a href="alternatif.php">
-        <i class="bi bi-houses"></i>
-        <span class="menu-text"> Data Alternatif</span>
-    </a>
-
-    <a href="penilaian.php">
-        <i class="bi bi-clipboard-data"></i>
-        <span class="menu-text"> Penilaian</span>
-    </a>
-
-    <a href="hasil_ahp.php">
-        <i class="bi bi-calculator"></i>
-        <span class="menu-text"> Perhitungan AHP</span>
-    </a>
-
-    <a href="ranking.php">
-        <i class="bi bi-trophy"></i>
-        <span class="menu-text"> Hasil Ranking WP</span>
-    </a>
-
-    <hr>
-
-    <a href="../logout.php">
-        <i class="bi bi-box-arrow-right"></i>
-        <span class="menu-text"> Keluar</span>
-    </a>
-</aside>
+<?php
+$basePath = '../';
+require_once __DIR__ . '/../includes/sidebar.php';
+?>
 
 <main class="main">
 

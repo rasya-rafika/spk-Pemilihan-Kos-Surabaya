@@ -47,7 +47,13 @@ $menu = [
         'label' => 'Hasil Ranking WP',
         'icon' => 'bi-trophy',
         'url' => $basePath . 'pages/ranking.php'
-    ]
+    ],
+    [
+    'file' => 'analisis_sensitivitas.php',
+    'label' => 'Analisis Sensitivitas',
+    'icon' => 'bi-sliders',
+    'url' => $basePath . 'pages/analisis_sensitivitas.php'
+]
 ];
 ?>
 

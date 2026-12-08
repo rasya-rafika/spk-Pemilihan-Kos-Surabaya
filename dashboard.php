@@ -12,6 +12,7 @@ if (!isset($_SESSION['user_id'])) {
     exit;
 }
 
+// Mengambil jumlah data
 $jumlahKriteria = db()->query(
     "SELECT COUNT(*) FROM kriteria"
 )->fetchColumn();
@@ -24,6 +25,7 @@ $jumlahPenilaian = db()->query(
     "SELECT COUNT(*) FROM penilaian"
 )->fetchColumn();
 ?>
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -45,6 +47,7 @@ body {
 .sidebar {
     width: 250px;
     height: 100vh;
+    overflow-y: auto;
     position: fixed;
     top: 0;
     left: 0;
@@ -160,61 +163,20 @@ body {
 
 <body>
 
-<aside class="sidebar">
-    <div class="brand">
-        <i class="bi bi-houses"></i>
-        <span>SPK KOS</span>
-    </div>
-
-    <a href="dashboard.php" class="active">
-        <i class="bi bi-grid"></i>
-        <span class="menu-text"> Dashboard</span>
-    </a>
-
-    <a href="pages/kriteria.php">
-        <i class="bi bi-list-check"></i>
-        <span class="menu-text"> Data Kriteria</span>
-    </a>
-
-    <a href="pages/subkriteria.php">
-        <i class="bi bi-diagram-3"></i>
-        <span class="menu-text"> Data Subkriteria</span>
-    </a>
-
-    <a href="pages/alternatif.php">
-        <i class="bi bi-houses"></i>
-        <span class="menu-text"> Data Alternatif</span>
-    </a>
-
-    <a href="pages/penilaian.php">
-        <i class="bi bi-clipboard-data"></i>
-        <span class="menu-text"> Penilaian</span>
-    </a>
-
-    <a href="pages/hasil_ahp.php">
-        <i class="bi bi-calculator"></i>
-        <span class="menu-text"> Perhitungan AHP</span>
-    </a>
-
-    <a href="pages/ranking.php">
-        <i class="bi bi-trophy"></i>
-        <span class="menu-text"> Hasil Ranking WP</span>
-    </a>
-
-    <hr>
-
-    <a href="logout.php">
-        <i class="bi bi-box-arrow-right"></i>
-        <span class="menu-text"> Keluar</span>
-    </a>
-</aside>
+<?php
+// Memanggil sidebar bersama untuk seluruh halaman
+$basePath = '';
+require_once __DIR__ . '/includes/sidebar.php';
+?>
 
 <main class="main">
 
     <div class="topbar">
         <div>
             <h4 class="fw-bold mb-1">Dashboard</h4>
-            <small class="text-secondary">Sistem Pendukung Keputusan Pemilihan Kos Terbaik</small>
+            <small class="text-secondary">
+                Sistem Pendukung Keputusan Pemilihan Kos Terbaik
+            </small>
         </div>
 
         <div class="fw-semibold">
@@ -224,7 +186,9 @@ body {
     </div>
 
     <section class="welcome">
-        <h3 class="fw-bold">Selamat Datang di SPK Kos Surabaya!</h3>
+        <h3 class="fw-bold">
+            Selamat Datang di SPK Kos Surabaya!
+        </h3>
         <p class="mb-0">
             Sistem rekomendasi pemilihan kos terbaik menggunakan
             metode Analytical Hierarchy Process (AHP) dan Weighted Product (WP).
@@ -237,7 +201,9 @@ body {
 
         <div class="col-md-4">
             <div class="stat-card">
-                <div class="stat-icon"><i class="bi bi-list-check"></i></div>
+                <div class="stat-icon">
+                    <i class="bi bi-list-check"></i>
+                </div>
                 <h3 class="fw-bold"><?= $jumlahKriteria ?></h3>
                 <p class="text-secondary mb-0">Jumlah Kriteria</p>
             </div>
@@ -245,7 +211,9 @@ body {
 
         <div class="col-md-4">
             <div class="stat-card">
-                <div class="stat-icon"><i class="bi bi-houses"></i></div>
+                <div class="stat-icon">
+                    <i class="bi bi-houses"></i>
+                </div>
                 <h3 class="fw-bold"><?= $jumlahAlternatif ?></h3>
                 <p class="text-secondary mb-0">Jumlah Alternatif Kos</p>
             </div>
@@ -253,7 +221,9 @@ body {
 
         <div class="col-md-4">
             <div class="stat-card">
-                <div class="stat-icon"><i class="bi bi-clipboard-data"></i></div>
+                <div class="stat-icon">
+                    <i class="bi bi-clipboard-data"></i>
+                </div>
                 <h3 class="fw-bold"><?= $jumlahPenilaian ?></h3>
                 <p class="text-secondary mb-0">Total Data Penilaian</p>
             </div>
@@ -269,7 +239,9 @@ body {
             <a href="pages/kriteria.php" class="quick-card">
                 <i class="bi bi-list-check fs-2 text-primary"></i>
                 <h6 class="fw-bold mt-3">Data Kriteria</h6>
-                <small class="text-secondary">Kelola delapan kriteria pemilihan kos.</small>
+                <small class="text-secondary">
+                    Kelola delapan kriteria pemilihan kos.
+                </small>
             </a>
         </div>
 
@@ -277,7 +249,9 @@ body {
             <a href="pages/alternatif.php" class="quick-card">
                 <i class="bi bi-houses fs-2 text-primary"></i>
                 <h6 class="fw-bold mt-3">Data Alternatif</h6>
-                <small class="text-secondary">Kelola data alternatif kos.</small>
+                <small class="text-secondary">
+                    Kelola data alternatif kos.
+                </small>
             </a>
         </div>
 
@@ -285,7 +259,9 @@ body {
             <a href="pages/hasil_ahp.php" class="quick-card">
                 <i class="bi bi-calculator fs-2 text-primary"></i>
                 <h6 class="fw-bold mt-3">Perhitungan AHP</h6>
-                <small class="text-secondary">Pengolahan bobot prioritas kriteria.</small>
+                <small class="text-secondary">
+                    Pengolahan bobot prioritas kriteria.
+                </small>
             </a>
         </div>
 
@@ -293,7 +269,19 @@ body {
             <a href="pages/ranking.php" class="quick-card">
                 <i class="bi bi-trophy fs-2 text-primary"></i>
                 <h6 class="fw-bold mt-3">Hasil Ranking WP</h6>
-                <small class="text-secondary">Lihat peringkat rekomendasi kos terbaik.</small>
+                <small class="text-secondary">
+                    Lihat peringkat rekomendasi kos terbaik.
+                </small>
+            </a>
+        </div>
+
+        <div class="col-md-4">
+            <a href="pages/analisis_sensitivitas.php" class="quick-card">
+                <i class="bi bi-sliders fs-2 text-primary"></i>
+                <h6 class="fw-bold mt-3">Analisis Sensitivitas</h6>
+                <small class="text-secondary">
+                    Analisis perubahan bobot terhadap hasil perangkingan.
+                </small>
             </a>
         </div>
 

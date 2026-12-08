@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../functions/ahp.php';
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -10,20 +11,43 @@ if (!isset($_SESSION['user_id'])) {
     exit;
 }
 
-// Menentukan halaman aktif untuk sidebar
-$currentPage = basename($_SERVER['PHP_SELF']);
 
 // Ambil data kriteria dari database
 $stmt = db()->query(
-    "SELECT id, kode, nama_kriteria, kategori, bobot
+    "SELECT id, kode, nama_kriteria, kategori
      FROM kriteria
      ORDER BY id ASC"
 );
 
 $kriteria = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-// Total bobot teoritis AHP adalah 1 atau 100%
-$totalBobot = 1.0;
+// Ambil bobot dari hasil perhitungan AHP terbaru
+$hasilAHP = hitungAHP();
+
+$bobotAHP = [];
+
+foreach ($hasilAHP['bobot'] as $item) {
+    $bobotAHP[(int) $item['id']] = (float) $item['bobot'];
+}
+
+// Masukkan bobot AHP ke masing-masing kriteria
+foreach ($kriteria as &$item) {
+    $idKriteria = (int) $item['id'];
+
+    if (!isset($bobotAHP[$idKriteria])) {
+        throw new Exception(
+            'Bobot AHP untuk ' . $item['kode'] . ' tidak ditemukan.'
+        );
+    }
+
+    $item['bobot'] = $bobotAHP[$idKriteria];
+}
+unset($item);
+
+// Hitung total bobot berdasarkan penjumlahan bobot AHP sebenarnya
+$totalBobot = array_sum(
+    array_column($kriteria, 'bobot')
+);
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -150,62 +174,10 @@ $totalBobot = 1.0;
 
 <body>
 
-<aside class="sidebar">
-    <div class="brand">
-        <i class="bi bi-houses"></i>
-        <span>SPK KOS</span>
-    </div>
-
-    <a href="../dashboard.php"
-       class="<?= $currentPage === 'dashboard.php' ? 'active' : '' ?>">
-        <i class="bi bi-grid"></i>
-        <span class="menu-text"> Dashboard</span>
-    </a>
-
-    <a href="kriteria.php"
-       class="<?= $currentPage === 'kriteria.php' ? 'active' : '' ?>">
-        <i class="bi bi-list-check"></i>
-        <span class="menu-text"> Data Kriteria</span>
-    </a>
-
-    <!-- Menu Data Subkriteria ditambahkan agar tetap tampil di sidebar -->
-    <a href="subkriteria.php"
-       class="<?= $currentPage === 'subkriteria.php' ? 'active' : '' ?>">
-        <i class="bi bi-diagram-3"></i>
-        <span class="menu-text"> Data Subkriteria</span>
-    </a>
-
-    <a href="alternatif.php"
-       class="<?= $currentPage === 'alternatif.php' ? 'active' : '' ?>">
-        <i class="bi bi-houses"></i>
-        <span class="menu-text"> Data Alternatif</span>
-    </a>
-
-    <a href="penilaian.php"
-       class="<?= $currentPage === 'penilaian.php' ? 'active' : '' ?>">
-        <i class="bi bi-clipboard-data"></i>
-        <span class="menu-text"> Penilaian</span>
-    </a>
-
-    <a href="hasil_ahp.php"
-       class="<?= $currentPage === 'hasil_ahp.php' ? 'active' : '' ?>">
-        <i class="bi bi-calculator"></i>
-        <span class="menu-text"> Perhitungan AHP</span>
-    </a>
-
-    <a href="ranking.php"
-       class="<?= $currentPage === 'ranking.php' ? 'active' : '' ?>">
-        <i class="bi bi-trophy"></i>
-        <span class="menu-text"> Hasil Ranking WP</span>
-    </a>
-
-    <hr>
-
-    <a href="../logout.php">
-        <i class="bi bi-box-arrow-right"></i>
-        <span class="menu-text"> Keluar</span>
-    </a>
-</aside>
+    <?php
+    $basePath = '../';
+    require_once __DIR__ . '/../includes/sidebar.php';
+    ?>
 
 <main class="main">
 
@@ -222,7 +194,9 @@ $totalBobot = 1.0;
         <div class="row">
             <div class="col-md-6">
                 <small class="text-secondary">Total Kriteria</small>
-                <h3 class="fw-bold mb-0"><?= count($kriteria) ?></h3>
+                <h3 class="fw-bold mb-0">
+                    <?= count($kriteria) ?>
+                </h3>
             </div>
 
             <div class="col-md-6">
@@ -238,6 +212,7 @@ $totalBobot = 1.0;
 
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h5 class="fw-bold mb-0">Tabel Kriteria</h5>
+
             <span class="badge text-bg-primary">
                 <?= count($kriteria) ?> Kriteria
             </span>
@@ -278,11 +253,11 @@ $totalBobot = 1.0;
                         </td>
 
                         <td>
-                            <?= number_format((float)$item['bobot'], 4, ',', '.') ?>
+                            <?= number_format((float) $item['bobot'], 4, ',', '.') ?>
                         </td>
 
                         <td>
-                            <?= number_format((float)$item['bobot'] * 100, 2, ',', '.') ?>%
+                            <?= number_format((float) $item['bobot'] * 100, 2, ',', '.') ?>%
                         </td>
                     </tr>
                     <?php endforeach; ?>
@@ -291,8 +266,14 @@ $totalBobot = 1.0;
                 <tfoot>
                     <tr class="fw-bold">
                         <td colspan="4" class="text-end">Total Bobot</td>
-                        <td><?= number_format($totalBobot, 4, ',', '.') ?></td>
-                        <td><?= number_format($totalBobot * 100, 2, ',', '.') ?>%</td>
+
+                        <td>
+                            <?= number_format($totalBobot, 4, ',', '.') ?>
+                        </td>
+
+                        <td>
+                            <?= number_format($totalBobot * 100, 2, ',', '.') ?>%
+                        </td>
                     </tr>
                 </tfoot>
             </table>
@@ -300,11 +281,11 @@ $totalBobot = 1.0;
 
         <div class="alert alert-info mb-0">
             <i class="bi bi-info-circle"></i>
-            Bobot kriteria berasal dari hasil perhitungan metode AHP.
-            Total bobot secara teoritis adalah 1 atau 100%.
-            Perbedaan kecil pada penjumlahan bobot yang ditampilkan dapat
-            terjadi akibat pembulatan angka desimal.
-            Kategori Cost akan menggunakan pangkat negatif pada perhitungan WP.
+            Bobot setiap kriteria diperoleh dari hasil perhitungan metode AHP.
+            Total bobot dihitung berdasarkan penjumlahan seluruh bobot
+            prioritas dengan presisi penuh. Angka yang ditampilkan pada tabel
+            dibulatkan menjadi empat angka di belakang koma.
+            Kategori Cost menggunakan pangkat negatif pada perhitungan WP.
         </div>
 
     </div>
