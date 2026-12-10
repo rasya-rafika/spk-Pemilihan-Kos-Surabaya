@@ -502,61 +502,99 @@ require_once __DIR__ . '/../includes/sidebar.php';
         </form>
     </div>
 
-    <!-- TABEL SUBKRITERIA -->
-    <?php foreach ($kriteria as $k): ?>
-        <div class="content-card">
+   
+<!-- TABEL SUBKRITERIA -->
+<?php foreach ($kriteria as $k): ?>
+    <?php
+    $daftar = $kelompokSub[$k['id']] ?? [];
 
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <div>
-                    <h5 class="section-title mb-1">
-                        <?= e($k['nama_kriteria']) ?>
-                        (<?= e($k['kode']) ?>)
-                    </h5>
+    // Tampilkan batas hanya jika ada subkriteria
+    // bertipe rentang atau jumlah.
+    $pakaiBatas = false;
 
-                    <span class="badge <?= $k['kategori'] === 'Cost' ? 'cost' : 'benefit' ?>">
-                        <?= e($k['kategori']) ?>
-                    </span>
-                </div>
+    foreach ($daftar as $s) {
+        if (in_array($s['tipe_penilaian'], ['rentang', 'jumlah'], true)) {
+            $pakaiBatas = true;
+            break;
+        }
+    }
+
+    $jumlahKolom = $pakaiBatas ? 7 : 5;
+    ?>
+
+    <div class="content-card">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h5 class="section-title mb-1">
+                    <?= e($k['nama_kriteria']) ?>
+                    (<?= e($k['kode']) ?>)
+                </h5>
+
+                <span class="badge <?= $k['kategori'] === 'Cost' ? 'cost' : 'benefit' ?>">
+                    <?= e($k['kategori']) ?>
+                </span>
             </div>
+        </div>
 
-            <div class="table-responsive">
-                <table class="table table-hover table-bordered">
-                    <thead>
-                        <tr>
-                            <th>No.</th>
-                            <th>Nama Subkriteria</th>
-                            <th>Jenis</th>
+        <div class="table-responsive">
+            <table class="table table-hover table-bordered">
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Nama Subkriteria</th>
+                        <th>Jenis</th>
+
+                        <?php if ($pakaiBatas): ?>
                             <th>Batas Minimum</th>
                             <th>Batas Maksimum</th>
-                            <th>Nilai</th>
-                            <th>Aksi</th>
-                        </tr>
-                    </thead>
+                        <?php endif; ?>
 
-                    <tbody>
-                    <?php
-                    $daftar = $kelompokSub[$k['id']] ?? [];
-                    ?>
+                        <th>Nilai</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
 
+                <tbody>
                     <?php if (empty($daftar)): ?>
                         <tr>
-                            <td colspan="7" class="text-center text-secondary">
+                            <td colspan="<?= $jumlahKolom ?>"
+                                class="text-center text-secondary">
                                 Belum ada subkriteria.
                             </td>
                         </tr>
                     <?php else: ?>
+
                         <?php foreach ($daftar as $i => $s): ?>
                             <tr>
                                 <td><?= $i + 1 ?></td>
-                                <td class="fw-semibold"><?= e($s['nama_subkriteria']) ?></td>
-                                <td><?= e(ucfirst($s['tipe_penilaian'])) ?></td>
-                                <td><?= $s['batas_min'] !== null ? e($s['batas_min']) : '-' ?></td>
-                                <td><?= $s['batas_max'] !== null ? e($s['batas_max']) : '-' ?></td>
+
+                                <td class="fw-semibold">
+                                    <?= e($s['nama_subkriteria']) ?>
+                                </td>
+
+                                <td>
+                                    <?= e(ucfirst($s['tipe_penilaian'])) ?>
+                                </td>
+
+                                <?php if ($pakaiBatas): ?>
+                                    <td>
+                                        <?= $s['batas_min'] !== null
+                                            ? e($s['batas_min']) : '-' ?>
+                                    </td>
+
+                                    <td>
+                                        <?= $s['batas_max'] !== null
+                                            ? e($s['batas_max']) : '-' ?>
+                                    </td>
+                                <?php endif; ?>
+
                                 <td>
                                     <span class="badge text-bg-primary">
                                         <?= e($s['nilai']) ?>
                                     </span>
                                 </td>
+
                                 <td class="text-nowrap">
                                     <a href="?edit_sub=<?= (int)$s['id'] ?>"
                                        class="btn btn-warning btn-sm">
@@ -565,21 +603,30 @@ require_once __DIR__ . '/../includes/sidebar.php';
 
                                     <form method="POST" class="d-inline"
                                           onsubmit="return confirm('Yakin ingin menghapus subkriteria ini?')">
-                                        <input type="hidden" name="aksi" value="hapus_sub">
-                                        <input type="hidden" name="id" value="<?= (int)$s['id'] ?>">
-                                        <button type="submit" class="btn btn-danger btn-sm">
+
+                                        <input type="hidden"
+                                               name="aksi"
+                                               value="hapus_sub">
+
+                                        <input type="hidden"
+                                               name="id"
+                                               value="<?= (int)$s['id'] ?>">
+
+                                        <button type="submit"
+                                                class="btn btn-danger btn-sm">
                                             <i class="bi bi-trash"></i> Hapus
                                         </button>
                                     </form>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
+
                     <?php endif; ?>
-                    </tbody>
-                </table>
-            </div>
+                </tbody>
+            </table>
         </div>
-    <?php endforeach; ?>
+    </div>
+<?php endforeach; ?>
 
 
     <!-- KOMPONEN FASILITAS -->

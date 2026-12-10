@@ -111,7 +111,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <div class="login-icon">⌂</div>
 
-    <h3 class="text-center fw-bold">SPK Kos Surabaya</h3>
+    <h3 class="text-center fw-bold">KOSREK Surabaya!</h3>
 
     <p class="text-center text-secondary mb-4">
         Sistem Pendukung Keputusan Pemilihan Kos Terbaik
