@@ -60,7 +60,7 @@ $menu = [
 <aside class="sidebar">
     <div class="brand">
         <i class="bi bi-houses"></i>
-        <span>SPK KOS</span>
+        <span>KOSREK</span>
     </div>
 
     <?php foreach ($menu as $item): ?>

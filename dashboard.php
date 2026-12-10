@@ -1,4 +1,3 @@
-
 <?php
 require_once __DIR__ . '/config/database.php';
 
@@ -24,6 +23,31 @@ $jumlahAlternatif = db()->query(
 $jumlahPenilaian = db()->query(
     "SELECT COUNT(*) FROM penilaian"
 )->fetchColumn();
+
+// Mengambil 3 hasil ranking WP teratas yang sudah tersimpan
+// Hasil ini mengikuti perhitungan terbaru pada halaman Hasil Ranking WP.
+$topKos = [];
+$errorRanking = null;
+
+try {
+    $stmtTopKos = db()->query("
+        SELECT
+            a.id AS alternatif_id,
+            a.nama_kos,
+            h.nilai_v,
+            h.ranking
+        FROM hasil_wp h
+        INNER JOIN alternatif a
+            ON a.id = h.alternatif_id
+        ORDER BY h.ranking ASC
+        LIMIT 3
+    ");
+
+    $topKos = $stmtTopKos->fetchAll(PDO::FETCH_ASSOC);
+} catch (Throwable $ex) {
+    // Dashboard tetap dapat dibuka meskipun hasil WP belum tersedia.
+    $errorRanking = $ex->getMessage();
+}
 ?>
 
 <!DOCTYPE html>
@@ -137,6 +161,44 @@ body {
     color: #4338ca;
 }
 
+.recommendation-card {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 20px;
+    height: 100%;
+    box-shadow: 0 3px 15px rgba(0,0,0,.04);
+}
+
+.rank-number {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eef2ff;
+    color: #4338ca;
+    font-size: 20px;
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+.rank-number.first {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.rank-number.second {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+.rank-number.third {
+    background: #ffedd5;
+    color: #9a3412;
+}
+
 @media(max-width: 768px) {
     .sidebar {
         width: 75px;
@@ -186,14 +248,17 @@ require_once __DIR__ . '/includes/sidebar.php';
     </div>
 
     <section class="welcome">
-        <h3 class="fw-bold">
-            Selamat Datang di SPK Kos Surabaya!
-        </h3>
-        <p class="mb-0">
-            Sistem rekomendasi pemilihan kos terbaik menggunakan
-            metode Analytical Hierarchy Process (AHP) dan Weighted Product (WP).
-        </p>
-    </section>
+    <h3 class="fw-bold">
+        Selamat Datang di KOSREK!
+    </h3>
+    <p class="mb-2">
+        Temukan kos terbaik di Surabaya dengan lebih mudah dan tepat.
+    </p>
+    <small>
+        KOSREK membantu kamu menentukan pilihan kos berdasarkan
+        berbagai kriteria melalui metode AHP dan Weighted Product (WP).
+    </small>
+</section>
 
     <h5 class="fw-bold mb-3">Ringkasan Data</h5>
 
@@ -230,6 +295,82 @@ require_once __DIR__ . '/includes/sidebar.php';
         </div>
 
     </div>
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div>
+            <h5 class="fw-bold mb-1">3 Kos Paling Direkomendasikan</h5>
+            <small class="text-secondary">
+                Berdasarkan urutan hasil perhitungan Weighted Product (WP).
+            </small>
+        </div>
+
+        <a href="pages/ranking.php" class="btn btn-outline-primary btn-sm">
+            Lihat Semua Ranking <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+
+    <?php if ($errorRanking !== null): ?>
+
+        <div class="alert alert-warning">
+            Hasil ranking belum dapat ditampilkan. Pastikan tabel
+            <strong>hasil_wp</strong> tersedia di database.
+            <a href="pages/ranking.php" class="alert-link">
+                Buka halaman Hasil Ranking WP
+            </a>
+            untuk menjalankan perhitungan.
+        </div>
+
+    <?php elseif (count($topKos) === 0): ?>
+
+        <div class="alert alert-info mb-4">
+            Belum ada hasil ranking yang tersimpan.
+            Silakan buka halaman
+            <a href="pages/ranking.php" class="alert-link">Hasil Ranking WP</a>
+            untuk menghitung dan menyimpan peringkat kos terlebih dahulu.
+        </div>
+
+    <?php else: ?>
+
+        <div class="row g-3 mb-4">
+            <?php foreach ($topKos as $item): ?>
+                <?php
+                $rankClass = '';
+                if ((int) $item['ranking'] === 1) {
+                    $rankClass = 'first';
+                } elseif ((int) $item['ranking'] === 2) {
+                    $rankClass = 'second';
+                } elseif ((int) $item['ranking'] === 3) {
+                    $rankClass = 'third';
+                }
+                ?>
+                <div class="col-md-4">
+                    <div class="recommendation-card">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="rank-number <?= $rankClass ?>">
+                                <?= (int) $item['ranking'] ?>
+                            </div>
+                            <div>
+                                <small class="text-secondary">Peringkat <?= (int) $item['ranking'] ?></small>
+                                <div class="fw-bold">
+                                    <?= (int) $item['ranking'] === 1 ? 'Rekomendasi Terbaik' : 'Rekomendasi Kos' ?>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h6 class="fw-bold mb-2">
+                            <?= htmlspecialchars($item['nama_kos'], ENT_QUOTES, 'UTF-8') ?>
+                        </h6>
+
+                        <div class="text-secondary small mb-1">Nilai Preferensi (Vektor V)</div>
+                        <div class="fs-5 fw-bold text-primary">
+                            <?= number_format((float) $item['nilai_v'], 6, ',', '.') ?>
+                        </div>
+                    </div>
+                </div>
+            <?php endforeach; ?>
+        </div>
+
+    <?php endif; ?>
 
     <h5 class="fw-bold mb-3">Menu Utama</h5>
 
