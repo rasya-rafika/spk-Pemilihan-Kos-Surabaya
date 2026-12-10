@@ -31,17 +31,24 @@ $errorRanking = null;
 
 try {
     $stmtTopKos = db()->query("
-        SELECT
-            a.id AS alternatif_id,
-            a.nama_kos,
-            h.nilai_v,
-            h.ranking
-        FROM hasil_wp h
-        INNER JOIN alternatif a
-            ON a.id = h.alternatif_id
-        ORDER BY h.ranking ASC
-        LIMIT 3
-    ");
+    SELECT
+        a.id AS alternatif_id,
+        a.nama_kos,
+        a.harga_sewa,
+        a.jarak_kampus_meter,
+        a.luas_kamar,
+        a.fasilitas,
+        a.toilet,
+        a.dapur,
+        a.keamanan,
+        h.nilai_v,
+        h.ranking
+    FROM hasil_wp h
+    INNER JOIN alternatif a
+        ON a.id = h.alternatif_id
+    ORDER BY h.ranking ASC
+    LIMIT 3
+");
 
     $topKos = $stmtTopKos->fetchAll(PDO::FETCH_ASSOC);
 } catch (Throwable $ex) {
@@ -357,13 +364,77 @@ require_once __DIR__ . '/includes/sidebar.php';
                             </div>
                         </div>
 
-                        <h6 class="fw-bold mb-2">
-                            <?= htmlspecialchars($item['nama_kos'], ENT_QUOTES, 'UTF-8') ?>
-                        </h6>
+                        <h6 class="fw-bold mb-3">
+    <?= htmlspecialchars($item['nama_kos'], ENT_QUOTES, 'UTF-8') ?>
+</h6>
+
+<div class="mb-3">
+
+    <?php if ($item['harga_sewa'] !== null): ?>
+        <div class="d-flex align-items-center gap-2 mb-2">
+            <i class="bi bi-wallet2 text-primary"></i>
+            <span class="small text-secondary">Harga:</span>
+            <strong class="small">
+                Rp<?= number_format((float)$item['harga_sewa'], 0, ',', '.') ?>/bulan
+            </strong>
+        </div>
+    <?php endif; ?>
+
+    <?php if (!empty($item['jarak_kampus_meter'])): ?>
+        <div class="d-flex align-items-center gap-2 mb-2">
+            <i class="bi bi-geo-alt text-primary"></i>
+            <span class="small text-secondary">Jarak:</span>
+            <strong class="small">
+                <?= htmlspecialchars($item['jarak_kampus_meter'], ENT_QUOTES, 'UTF-8') ?>
+            </strong>
+        </div>
+    <?php endif; ?>
+
+    <?php if (!empty($item['luas_kamar'])): ?>
+        <div class="d-flex align-items-center gap-2 mb-2">
+            <i class="bi bi-aspect-ratio text-primary"></i>
+            <span class="small text-secondary">Luas kamar:</span>
+            <strong class="small">
+                <?= htmlspecialchars($item['luas_kamar'], ENT_QUOTES, 'UTF-8') ?>
+            </strong>
+        </div>
+    <?php endif; ?>
+
+    
+<?php
+$jumlahKomponen = 0;
+
+if (preg_match('/(\d+)\s*dari\s*\d+/i', (string) $item['fasilitas'], $matches)) {
+    $jumlahKomponen = (int) $matches[1];
+}
+
+$kategoriFasilitas = [
+    1 => 'Sangat Kurang Lengkap',
+    2 => 'Kurang Lengkap',
+    3 => 'Cukup',
+    4 => 'Lengkap',
+    5 => 'Sangat Lengkap'
+];
+
+$labelFasilitas = $kategoriFasilitas[$jumlahKomponen] ?? 'Belum dinilai';
+?>
+
+<div class="d-flex align-items-start gap-2 mb-2">
+    <i class="bi bi-stars text-primary"></i>
+    <span class="small text-secondary">Fasilitas:</span>
+    <strong class="small">
+        <?= htmlspecialchars($labelFasilitas, ENT_QUOTES, 'UTF-8') ?>
+    </strong>
+</div>
+
+
+</div>
+
+<hr>
 
                         <div class="text-secondary small mb-1">Nilai Preferensi (Vektor V)</div>
                         <div class="fs-5 fw-bold text-primary">
-                            <?= number_format((float) $item['nilai_v'], 6, ',', '.') ?>
+                            <?= number_format((float) $item['nilai_v'], 4, ',', '.') ?>
                         </div>
                     </div>
                 </div>
